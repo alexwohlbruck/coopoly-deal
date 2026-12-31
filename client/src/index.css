@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 /* Outfit / DM Sans / Space Mono cover Latin only. The Noto Sans script
-   families back them for Devanagari (Hindi, Marathi), Bengali, Tamil,
-   Telugu, Arabic and Urdu — without them those locales render as tofu
-   boxes. Urdu gets Nastaliq (the script Urdu readers expect) rather than
-   the Naskh used for Arabic. Google serves
-   each family with a unicode-range, so a Latin-only player downloads the
-   extra CSS but none of the extra woff2 files. */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap");
+   families back them for Cyrillic (Russian), Devanagari (Hindi, Marathi),
+   Bengali, Tamil, Telugu, Arabic and Urdu — without them those locales
+   render in the system font or as tofu boxes. Urdu gets Nastaliq (the
+   script Urdu readers expect) rather than the Naskh used for Arabic. Google
+   serves each family with a unicode-range, so a Latin-only player downloads
+   the extra CSS but none of the extra woff2 files. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap");
 
 /* Tailwind theme tokens (kept for property-color utility classes).
    Values MUST match PROPERTY_COLOR_HEX in client/src/types/game.ts —
@@ -41,11 +41,11 @@
 
 :root {
   /* Type — the Noto Sans script families sit between the Latin face and
-     system-ui so Indic glyphs resolve to a face we actually loaded rather
-     than the platform's last-resort fallback. Per-glyph fallback means
-     Latin text still renders in Outfit / DM Sans / Space Mono. */
-  --font-indic: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
-    "Noto Sans Telugu", "Noto Naskh Arabic";
+     system-ui so Cyrillic and Indic glyphs resolve to a face we actually
+     loaded rather than the platform's last-resort fallback. Per-glyph
+     fallback means Latin text still renders in Outfit / DM Sans / Space Mono. */
+  --font-indic: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali",
+    "Noto Sans Tamil", "Noto Sans Telugu", "Noto Naskh Arabic";
   --font-display: "Outfit", var(--font-indic), system-ui, sans-serif;
   --font-ui: "DM Sans", var(--font-indic), system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, "SF Mono", var(--font-indic), monospace;
