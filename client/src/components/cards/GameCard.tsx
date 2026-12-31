@@ -86,6 +86,11 @@ const MONEY_BG_VAR: Record<number, string> = {
   10: "var(--m-10)",
 };
 
+/** Russian labels run longer than the Latin ones, so card headings shrink a bit. */
+function headingFont(size: number, fontScale: number, locale: string): number {
+  return size * fontScale * (locale === "ru" ? 0.85 : 1);
+}
+
 function getActionSubtitle(
   t: Translations,
   type: CardType,
@@ -322,7 +327,7 @@ function WildcardPropertyContent({
   orientation?: "top" | "bottom";
   useSocialistTheme?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const colors = card.colors ?? [];
   const isMulti = colors.length > 2;
   const isRainbow = isMulti || colors[0] === PropertyColor.Unassigned;
@@ -377,7 +382,7 @@ function WildcardPropertyContent({
           <div
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: 11 * fontScale,
+              fontSize: headingFont(11, fontScale, locale),
               fontWeight: 800,
               letterSpacing: "0.03em",
               lineHeight: 1.05,
@@ -426,7 +431,7 @@ function WildcardPropertyContent({
         color: PROPERTY_BAND_FG[color],
         padding: `${4 * fontScale}px ${7 * fontScale}px`,
         fontFamily: "var(--font-display)",
-        fontSize: 9 * fontScale,
+        fontSize: headingFont(9, fontScale, locale),
         fontWeight: 700,
         letterSpacing: "0.05em",
         textTransform: "uppercase",
@@ -577,7 +582,7 @@ function MoneyCardContent({
   card: Card;
   fontScale: number;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const bg = MONEY_BG_VAR[card.value] ?? MONEY_BG_VAR[1];
   return (
     <div
@@ -594,7 +599,7 @@ function MoneyCardContent({
         style={{
           padding: `${5 * fontScale}px ${8 * fontScale}px`,
           fontFamily: "var(--font-display)",
-          fontSize: 9.5 * fontScale,
+          fontSize: headingFont(9.5, fontScale, locale),
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
@@ -686,7 +691,7 @@ function ActionCardContent({
   fontScale: number;
   useSocialistTheme?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const accent = ACTION_ACCENT[card.type] ?? "#e8c878";
   const subtitle = getActionSubtitle(t, card.type, useSocialistTheme);
   const title = getCardTypeLabel(t, card.type, useSocialistTheme);
@@ -712,7 +717,7 @@ function ActionCardContent({
           color: accent,
           padding: `${5 * fontScale}px ${6 * fontScale}px ${4 * fontScale}px`,
           fontFamily: "var(--font-display)",
-          fontSize: 9.5 * fontScale,
+          fontSize: headingFont(9.5, fontScale, locale),
           fontWeight: 700,
           letterSpacing: "0.08em",
           textTransform: "uppercase",
@@ -742,7 +747,7 @@ function ActionCardContent({
         >
           {value != null ? `$${value}M` : "$0M"}
         </span>
-        <span style={{ flex: 1, textAlign: "center" }}>Action</span>
+        <span style={{ flex: 1, textAlign: "center" }}>{t.cardFaces.action}</span>
         {/* Right-side spacer: same width as the left chip so the
             centered text stays visually centered. */}
         <span
@@ -770,7 +775,7 @@ function ActionCardContent({
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: 12 * fontScale,
+            fontSize: headingFont(12, fontScale, locale),
             fontWeight: 700,
             lineHeight: 1.05,
             letterSpacing: "-0.01em",
@@ -806,13 +811,13 @@ function RentCardContent({
   fontScale: number;
   useSocialistTheme?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const isWild = card.type === CardType.RentWild;
   const colors = card.colors ?? [];
   const c1 = colors[0];
   const c2 = colors[1];
   const subtitle = isWild
-    ? "Any color"
+    ? t.cardFaces.anyColor
     : c1 && c2
       ? `${getPropertyColorLabel(t, c1, useSocialistTheme)} / ${getPropertyColorLabel(t, c2, useSocialistTheme)}`
       : null;
@@ -872,13 +877,14 @@ function RentCardContent({
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: 14 * fontScale,
+            fontSize: headingFont(14, fontScale, locale),
             fontWeight: 800,
             letterSpacing: "0.06em",
+            textTransform: "uppercase",
             color: "var(--card-ink)",
           }}
         >
-          {useSocialistTheme ? "LEVY" : "RENT"}
+          {useSocialistTheme ? t.socialist.rent : t.actions.rent}
         </div>
         {subtitle && (
           <div

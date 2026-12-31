@@ -313,6 +313,7 @@ export function GameTable({
         card,
         gameState,
         playerId,
+        t,
         useSocialistTheme,
       );
       if (!validation.valid) {

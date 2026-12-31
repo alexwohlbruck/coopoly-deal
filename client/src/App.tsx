@@ -26,6 +26,8 @@ import {
 } from "./types/game";
 import { AnimatePresence, motion } from "framer-motion";
 import { useI18n } from "./i18n";
+import { fmt } from "./i18n/format";
+import { en } from "./i18n/en";
 
 // Module-level flag: set by handleGoHome so DeepLinkRedirect sends us to "/"
 // instead of "/join/:code" during the leaving transition.
@@ -64,6 +66,7 @@ function AppMain() {
   } = useGameStore();
 
   const useSocialistTheme = useGameStore((s) => s.useSocialistTheme);
+  const { t } = useI18n();
 
   // Keep the HTML page title & SEO meta tags in sync with the mode.
   useEffect(() => {
@@ -194,14 +197,14 @@ function AppMain() {
 
         case "PLAYER_JOINED":
           play("playerJoin");
-          setToast(`${msg.payload.playerName} joined`);
+          setToast(fmt(t.toasts?.playerJoined ?? en.toasts.playerJoined, { name: msg.payload.playerName }));
           break;
 
         case "PLAYER_LEFT":
           setToast(
             useGameStore.getState().useSocialistTheme
-              ? "A comrade disconnected"
-              : "A player disconnected",
+              ? (t.toasts?.comradeDisconnected ?? en.toasts.comradeDisconnected)
+              : (t.toasts?.playerDisconnected ?? en.toasts.playerDisconnected),
           );
           break;
 
@@ -209,14 +212,14 @@ function AppMain() {
           if (msg.payload.playerId === playerId) {
             play("turnStart");
             haptic("select");
-            setToast("Your turn!");
+            setToast(`${t.game.yourTurn}!`);
           }
           break;
 
         case "GAME_ENDED":
           // A spectator neither won nor lost — don't touch session stats.
           if (isSpectatingNow()) {
-            setToast(`${msg.payload.winnerName} wins!`);
+            setToast(fmt(t.toasts?.playerWins ?? en.toasts.playerWins, { name: msg.payload.winnerName }));
             break;
           }
           if (msg.payload.winnerId === playerId) {
@@ -230,8 +233,8 @@ function AppMain() {
           }
           setToast(
             msg.payload.winnerId === playerId
-              ? "You win!"
-              : `${msg.payload.winnerName} wins!`,
+              ? t.finished.youWin
+              : fmt(t.toasts?.playerWins ?? en.toasts.playerWins, { name: msg.payload.winnerName }),
           );
           break;
 
@@ -239,7 +242,7 @@ function AppMain() {
           // Waiting rooms aren't spectatable, so send watchers home.
           if (isSpectatingNow()) {
             setSpectating(false);
-            setToast("That game returned to its lobby");
+            setToast(t.toasts?.returnedToLobby ?? en.toasts.returnedToLobby);
             navigate("/", { replace: true });
             break;
           }
@@ -296,6 +299,7 @@ function AppMain() {
       recordLoss,
       play,
       haptic,
+      t,
     ],
   );
 
@@ -432,9 +436,9 @@ function AppMain() {
       const data = await res.json();
       handleJoinRoom(data.roomCode, name);
     } catch {
-      setError("Failed to create game");
+      setError(t.toasts?.createGameFailed ?? en.toasts.createGameFailed);
     }
-  }, [setError, startMusic, handleJoinRoom]);
+  }, [setError, startMusic, handleJoinRoom, t]);
 
   const handleBrowsePublicGames = useCallback(
     (name: string) => {

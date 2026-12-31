@@ -1,9 +1,18 @@
 import type { Card, ClientGameState } from "../types/game";
 import { CardType, isSetComplete } from "../types/game";
+import type { Translations } from "../i18n";
+import { en } from "../i18n/en";
 
 export interface ValidationResult {
   valid: boolean;
   reason?: string;
+}
+
+type ValidationKey = keyof NonNullable<Translations["validation"]>;
+
+interface KeyedResult {
+  valid: boolean;
+  reasonKey?: ValidationKey;
 }
 
 function socialistReason(reason: string, useSocialistTheme: boolean): string {
@@ -19,7 +28,7 @@ function socialistReason(reason: string, useSocialistTheme: boolean): string {
 export function canPlayDealBreaker(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const opponents = gameState.players.filter((p) => p.id !== playerId);
   const hasCompleteSet = opponents.some((p) =>
     p.properties.some((set) => isSetComplete(set)),
@@ -28,7 +37,7 @@ export function canPlayDealBreaker(
   if (!hasCompleteSet) {
     return {
       valid: false,
-      reason: "No opponent has a complete set to steal",
+      reasonKey: "dealBreakerNoTarget",
     };
   }
 
@@ -38,7 +47,7 @@ export function canPlayDealBreaker(
 export function canPlaySlyDeal(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const opponents = gameState.players.filter((p) => p.id !== playerId);
   const hasStealableProperty = opponents.some((p) =>
     p.properties.some((set) => !isSetComplete(set) && set.cards.length > 0),
@@ -47,7 +56,7 @@ export function canPlaySlyDeal(
   if (!hasStealableProperty) {
     return {
       valid: false,
-      reason: "No opponent has a stealable property",
+      reasonKey: "slyDealNoTarget",
     };
   }
 
@@ -57,10 +66,10 @@ export function canPlaySlyDeal(
 export function canPlayForceDeal(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player) {
-    return { valid: false, reason: "Player not found" };
+    return { valid: false, reasonKey: "playerNotFound" };
   }
 
   const hasSwappableProperty = player.properties.some(
@@ -70,7 +79,7 @@ export function canPlayForceDeal(
   if (!hasSwappableProperty) {
     return {
       valid: false,
-      reason: "You don't have any swappable properties",
+      reasonKey: "forceDealNoOwnCard",
     };
   }
 
@@ -82,7 +91,7 @@ export function canPlayForceDeal(
   if (!opponentHasSwappable) {
     return {
       valid: false,
-      reason: "No opponent has a swappable property",
+      reasonKey: "forceDealNoTarget",
     };
   }
 
@@ -93,10 +102,10 @@ export function canPlayRent(
   gameState: ClientGameState,
   playerId: string,
   card: Card,
-): ValidationResult {
+): KeyedResult {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player) {
-    return { valid: false, reason: "Player not found" };
+    return { valid: false, reasonKey: "playerNotFound" };
   }
 
   if (card.type === CardType.RentWild) {
@@ -104,7 +113,7 @@ export function canPlayRent(
     if (!hasAnyProperty) {
       return {
         valid: false,
-        reason: "You don't have any properties to charge rent for",
+        reasonKey: "rentNoProperties",
       };
     }
     return { valid: true };
@@ -119,7 +128,7 @@ export function canPlayRent(
   if (!hasValidProperty) {
     return {
       valid: false,
-      reason: "You don't have any properties of the required color",
+      reasonKey: "rentNoColor",
     };
   }
 
@@ -129,10 +138,10 @@ export function canPlayRent(
 export function canPlayHouse(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player) {
-    return { valid: false, reason: "Player not found" };
+    return { valid: false, reasonKey: "playerNotFound" };
   }
 
   const hasCompleteSet = player.properties.some(
@@ -146,7 +155,7 @@ export function canPlayHouse(
   if (!hasCompleteSet) {
     return {
       valid: false,
-      reason: "You need a complete set without a house (not Railroad/Utility)",
+      reasonKey: "houseNeedCompleteSet",
     };
   }
 
@@ -156,10 +165,10 @@ export function canPlayHouse(
 export function canPlayHotel(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player) {
-    return { valid: false, reason: "Player not found" };
+    return { valid: false, reasonKey: "playerNotFound" };
   }
 
   const requireHouse = gameState.settings.requireHouseBeforeHotel;
@@ -176,9 +185,7 @@ export function canPlayHotel(
   if (!hasEligibleSet) {
     return {
       valid: false,
-      reason: requireHouse
-        ? "You need a complete set with a house but no hotel"
-        : "You need a complete set without a hotel (not Railroad/Utility)",
+      reasonKey: requireHouse ? "hotelNeedHouse" : "hotelNeedCompleteSet",
     };
   }
 
@@ -188,16 +195,16 @@ export function canPlayHotel(
 export function canPlayDoubleTheRent(
   gameState: ClientGameState,
   playerId: string,
-): ValidationResult {
+): KeyedResult {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player || !player.hand) {
-    return { valid: false, reason: "Player not found" };
+    return { valid: false, reasonKey: "playerNotFound" };
   }
 
   if (gameState.turn && gameState.turn.cardsPlayed >= 2) {
     return {
       valid: false,
-      reason: "You need at least 2 remaining moves to play Double the Rent",
+      reasonKey: "doubleRentNeedMoves",
     };
   }
 
@@ -210,7 +217,7 @@ export function canPlayDoubleTheRent(
   if (!hasPlayableRentCard) {
     return {
       valid: false,
-      reason: "You need a playable rent card to use Double the Rent",
+      reasonKey: "doubleRentNeedRentCard",
     };
   }
 
@@ -221,9 +228,10 @@ export function validateActionCard(
   card: Card,
   gameState: ClientGameState,
   playerId: string,
+  t: Translations,
   useSocialistTheme = false,
 ): ValidationResult {
-  let result: ValidationResult;
+  let result: KeyedResult;
   switch (card.type) {
     case CardType.DealBreaker:
       result = canPlayDealBreaker(gameState, playerId);
@@ -250,8 +258,13 @@ export function validateActionCard(
     default:
       return { valid: true };
   }
-  if (!result.valid && result.reason) {
-    result = { ...result, reason: socialistReason(result.reason, useSocialistTheme) };
+  if (!result.valid && result.reasonKey) {
+    const reason =
+      t.validation?.[result.reasonKey] ?? en.validation[result.reasonKey];
+    return {
+      valid: false,
+      reason: socialistReason(reason, useSocialistTheme),
+    };
   }
   return result;
 }

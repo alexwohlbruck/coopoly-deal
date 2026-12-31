@@ -11,6 +11,7 @@ import { hi } from "./hi";
 import { id } from "./id";
 import { mr } from "./mr";
 import { ptBR } from "./pt-BR";
+import { ru } from "./ru";
 import { ta } from "./ta";
 import { te } from "./te";
 import { ur } from "./ur";
@@ -31,7 +32,8 @@ export type Locale =
   | "ar"
   | "fil"
   | "vi"
-  | "id";
+  | "id"
+  | "ru";
 
 export interface Translations {
   lobby: {
@@ -339,6 +341,9 @@ export interface Translations {
     generalAssetWildcards: string;
     counterIntelligence: string;
     directive: string;
+    /** Optional — locales without it fall back to English in the component. */
+    useAction?: string;
+    selectPlayer?: string;
     actionPlayedAgainstYou: string;
     yourCompleteSet: string;
     removePlayer: string;
@@ -446,6 +451,19 @@ export interface Translations {
     total: string;
     upTo: string;
     giveFromYourSets: string;
+    /** Optional — locales without these fall back to English in the component. */
+    takeFrom?: string;
+    forceDealIntro?: string;
+    selectColorToCharge?: string;
+    rentWillBe?: string;
+    opponentCards?: string;
+    opponentComplete?: string;
+    opponentPartial?: string;
+    selectFromPlayer?: string;
+    noValidRentTarget?: string;
+    selectRentCardToSeeTotal?: string;
+    selectRentCard?: string;
+    mustSelectRentCard?: string;
     pickWhatHurtsLeast: string;
     eachRowShows: string;
     eachCardShows: string;
@@ -469,6 +487,32 @@ export interface Translations {
     minutes: string;
     seconds: string;
     dismiss: string;
+  };
+  /** Transient toasts pushed from the websocket handler.
+   *  Optional — missing keys fall back to English in the component. */
+  toasts?: {
+    playerJoined?: string;
+    playerDisconnected?: string;
+    comradeDisconnected?: string;
+    playerWins?: string;
+    returnedToLobby?: string;
+    createGameFailed?: string;
+  };
+  /** Why an action card cannot be played right now (shown as a toast).
+   *  Optional — missing keys fall back to English in `card-validation.ts`. */
+  validation?: {
+    playerNotFound?: string;
+    dealBreakerNoTarget?: string;
+    slyDealNoTarget?: string;
+    forceDealNoOwnCard?: string;
+    forceDealNoTarget?: string;
+    rentNoProperties?: string;
+    rentNoColor?: string;
+    houseNeedCompleteSet?: string;
+    hotelNeedHouse?: string;
+    hotelNeedCompleteSet?: string;
+    doubleRentNeedMoves?: string;
+    doubleRentNeedRentCard?: string;
   };
   /** Small chrome/controls strings that aren't part of a larger screen. */
   ui: {
@@ -531,6 +575,7 @@ const translations: Record<Locale, Translations> = {
   fil,
   vi,
   id,
+  ru,
 };
 
 /**
@@ -560,6 +605,7 @@ export const LOCALES: ReadonlyArray<{
   { code: "pt-BR", label: "Português (Brasil)" },
   { code: "fr", label: "Français" },
   { code: "de", label: "Deutsch" },
+  { code: "ru", label: "Русский" },
 ];
 
 /** "rtl" for Urdu and Arabic, "ltr" otherwise. */

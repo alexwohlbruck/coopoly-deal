@@ -24,6 +24,7 @@ import {
 import { useGameStore } from "../../hooks/useGameStore";
 import { useI18n } from "../../i18n";
 import { fmt } from "../../i18n/format";
+import { en } from "../../i18n/en";
 
 /**
  * Card + caption tile used in steal / swap pickers. Shows the card
@@ -756,7 +757,9 @@ export function CardActionDialog({
             fullWidth
             size="lg"
           >
-            {useSocialistTheme ? `Use ${t.socialist.action.charAt(0).toUpperCase() + t.socialist.action.slice(1)}` : t.game.useAction}
+            {useSocialistTheme
+              ? (t.socialist.useAction ?? en.socialist.useAction)
+              : t.game.useAction}
           </PrimaryButton>
         )}
       </div>
@@ -791,7 +794,10 @@ export function CardActionDialog({
         <div>
           <p className="text-gray-300 text-sm mb-2">
             {activeCard.type === CardType.RentDual || activeCard.type === CardType.RentWild
-              ? `${t.game.selectColor} to charge ${useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase()}:`
+              ? fmt(t.cardActions.selectColorToCharge ?? en.cardActions.selectColorToCharge, {
+                  selectColor: t.game.selectColor,
+                  rent: useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase(),
+                })
               : activeCard.type === CardType.PropertyWildcard
                 ? t.game.wildcardFlipInstruction
                 : `${t.game.selectColor}:`}
@@ -801,7 +807,10 @@ export function CardActionDialog({
               activeCard.type === CardType.RentWild) && (
               <div className="mb-2 p-2 bg-yellow-500/20 border border-yellow-500/50 rounded-lg">
                 <p className="text-yellow-300 text-xs font-semibold text-center">
-                  🎯 {useSocialistTheme ? t.socialist.rent : t.actions.rent} will be {rentMultiplier * Math.pow(2, selectedDtrCardIds.length)}x (Doubled!)
+                  🎯 {fmt(t.cardActions.rentWillBe ?? en.cardActions.rentWillBe, {
+                    rent: useSocialistTheme ? t.socialist.rent : t.actions.rent,
+                    multiplier: rentMultiplier * Math.pow(2, selectedDtrCardIds.length),
+                  })}
                 </p>
               </div>
             )}
@@ -999,7 +1008,9 @@ export function CardActionDialog({
       {step === "selectTarget" && (
         <div>
           <p className="text-gray-300 text-sm mb-2">
-            {useSocialistTheme ? `Select a ${t.socialist.player}:` : `${t.game.selectPlayer}:`}
+            {useSocialistTheme
+              ? (t.socialist.selectPlayer ?? en.socialist.selectPlayer)
+              : t.game.selectPlayer}:
           </p>
           <p
             style={{
@@ -1095,12 +1106,12 @@ export function CardActionDialog({
                       }}
                     >
                       <span>
-                        {handCount} card{handCount === 1 ? "" : "s"}
+                        {fmt(t.cardActions.opponentCards ?? en.cardActions.opponentCards, { n: handCount })}
                       </span>
                       <span style={{ color: "rgba(245,234,208,0.25)" }}>·</span>
                       <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
                         <span style={{ color: "var(--accent, #f0c14a)" }}>
-                          {completeSets.length} complete
+                          {fmt(t.cardActions.opponentComplete ?? en.cardActions.opponentComplete, { n: completeSets.length })}
                         </span>
                         {completeSets.length > 0 && (
                           <span style={{ display: "inline-flex", gap: 2 }}>
@@ -1130,7 +1141,7 @@ export function CardActionDialog({
                             style={{ display: "flex", alignItems: "center", gap: 4 }}
                           >
                             <span style={{ color: "rgba(245,234,208,0.5)" }}>
-                              {partialSets.length} partial
+                              {fmt(t.cardActions.opponentPartial ?? en.cardActions.opponentPartial, { n: partialSets.length })}
                             </span>
                             <span style={{ display: "inline-flex", gap: 2 }}>
                               {partialSets.map((s, i) => (
@@ -1165,7 +1176,10 @@ export function CardActionDialog({
       {step === "selectTargetCard" && selectedTarget && (
         <div>
           <p className="text-gray-300 text-sm mb-2">
-            {t.game.selectProperty} from {selectedTarget.name}:
+            {fmt(t.cardActions.selectFromPlayer ?? en.cardActions.selectFromPlayer, {
+              select: t.game.selectProperty,
+              name: selectedTarget.name,
+            })}
           </p>
           <p
             style={{
@@ -1306,7 +1320,10 @@ export function CardActionDialog({
                 }
                 
                 if (baseRent === 0) {
-                  return <div className="text-gray-400 italic text-sm py-4">No valid {useSocialistTheme ? t.socialist.properties : t.common.properties.toLowerCase()} to charge {useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase()}</div>;
+                  return <div className="text-gray-400 italic text-sm py-4">{fmt(t.cardActions.noValidRentTarget ?? en.cardActions.noValidRentTarget, {
+                    properties: useSocialistTheme ? t.socialist.properties : t.common.properties.toLowerCase(),
+                    rent: useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase(),
+                  })}</div>;
                 }
                 
                 return (
@@ -1336,7 +1353,9 @@ export function CardActionDialog({
                   </div>
                 );
             })() : (
-              <div className="text-gray-400 italic text-sm py-4">Select a {useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase()} card to see total</div>
+              <div className="text-gray-400 italic text-sm py-4">{fmt(t.cardActions.selectRentCardToSeeTotal ?? en.cardActions.selectRentCardToSeeTotal, {
+                rent: useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase(),
+              })}</div>
             )}
           </div>
 
@@ -1409,12 +1428,16 @@ export function CardActionDialog({
               }`}
             >
               {(!selectedRentCardId && selectedDtrCardIds.length > 0)
-                ? `Select a ${useSocialistTheme ? t.socialist.rent : t.actions.rent} card`
+                ? fmt(t.cardActions.selectRentCard ?? en.cardActions.selectRentCard, {
+                    rent: useSocialistTheme ? t.socialist.rent : t.actions.rent,
+                  })
                 : t.game.playCard}
             </button>
             {(!selectedRentCardId && selectedDtrCardIds.length > 0) && (
               <p className="text-red-400 text-xs text-center">
-                You must select a {useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase()} card to use a multiplier.
+                {fmt(t.cardActions.mustSelectRentCard ?? en.cardActions.mustSelectRentCard, {
+                  rent: useSocialistTheme ? t.socialist.rent : t.actions.rent.toLowerCase(),
+                })}
               </p>
             )}
             {((selectedRentCardId ? 1 : 0) + selectedDtrCardIds.length) > 3 - cardsPlayed && (
@@ -1432,7 +1455,10 @@ export function CardActionDialog({
       {step === "selectTargetSet" && selectedTarget && (
         <div>
           <p className="text-gray-300 text-sm mb-2">
-            {t.game.selectCompleteSet} from {selectedTarget.name}:
+            {fmt(t.cardActions.selectFromPlayer ?? en.cardActions.selectFromPlayer, {
+              select: t.game.selectCompleteSet,
+              name: selectedTarget.name,
+            })}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {selectedTarget.properties.filter(isSetComplete).map((set, i) => (
@@ -1572,8 +1598,7 @@ function ForceDealSwapStep({
           margin: 0,
         }}
       >
-        Pick a card to take and a card to give. Stats show each set's
-        current rent so you can compare directly.
+        {t.cardActions.forceDealIntro ?? en.cardActions.forceDealIntro}
       </p>
 
       {/* ── Target tabs (multi-opponent only) ─────────────────── */}
@@ -1630,7 +1655,7 @@ function ForceDealSwapStep({
               textTransform: "uppercase",
             }}
           >
-            Take from {selectedTarget?.name ?? "—"}
+            {fmt(t.cardActions.takeFrom ?? en.cardActions.takeFrom, { name: selectedTarget?.name ?? "—" })}
           </div>
           {validOpponents.length > 1 && (
             <div
@@ -1642,7 +1667,7 @@ function ForceDealSwapStep({
                 textTransform: "uppercase",
               }}
             >
-              ← swipe →
+              {t.ui.swipe}
             </div>
           )}
         </div>

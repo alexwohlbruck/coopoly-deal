@@ -1,6 +1,8 @@
 import type { Translations } from "./index";
 
-export const en: Translations = {
+// `satisfies` keeps the literal shape, so optional keys are still known to be
+// present in English — other locales can fall back to `en.*` without `!`.
+export const en = {
   lobby: {
     title: "Monopoly Deal",
     subtitle: "The online card game",
@@ -300,6 +302,8 @@ export const en: Translations = {
     generalAssetWildcards: "General Asset Wildcards",
     counterIntelligence: "Counter-Intelligence!",
     directive: "Directive!",
+    useAction: "Use Directive",
+    selectPlayer: "Select a comrade",
     actionPlayedAgainstYou: "A directive was played against you.",
     yourCompleteSet: "Your complete set",
     removePlayer: "Remove comrade",
@@ -439,6 +443,19 @@ export const en: Translations = {
     total: "Total",
     upTo: "Up to",
     giveFromYourSets: "Give from your sets",
+    takeFrom: "Take from {name}",
+    forceDealIntro:
+      "Pick a card to take and a card to give. Stats show each set's current rent so you can compare directly.",
+    selectColorToCharge: "{selectColor} to charge {rent}:",
+    rentWillBe: "{rent} will be {multiplier}x (Doubled!)",
+    opponentCards: "{n} cards",
+    opponentComplete: "{n} complete",
+    opponentPartial: "{n} partial",
+    selectFromPlayer: "{select} from {name}:",
+    noValidRentTarget: "No valid {properties} to charge {rent}",
+    selectRentCardToSeeTotal: "Select a {rent} card to see total",
+    selectRentCard: "Select a {rent} card",
+    mustSelectRentCard: "You must select a {rent} card to use a multiplier.",
     pickWhatHurtsLeast: "Pick what hurts least — stats show what you'd give up.",
     eachRowShows: "Each row shows their bank, hand size, and complete sets.",
     eachCardShows: "Each card shows its set's progress and current rent.",
@@ -449,6 +466,32 @@ export const en: Translations = {
       "You already have an incomplete {color} set — drop on it to add the card.",
     justSayNoOnlyInResponse:
       "{card} can only be played when an {action} is played against you, or banked.",
+  },
+  toasts: {
+    playerJoined: "{name} joined",
+    playerDisconnected: "A player disconnected",
+    comradeDisconnected: "A comrade disconnected",
+    playerWins: "{name} wins!",
+    returnedToLobby: "That game returned to its lobby",
+    createGameFailed: "Failed to create game",
+  },
+  validation: {
+    playerNotFound: "Player not found",
+    dealBreakerNoTarget: "No opponent has a complete set to steal",
+    slyDealNoTarget: "No opponent has a stealable property",
+    forceDealNoOwnCard: "You don't have any swappable properties",
+    forceDealNoTarget: "No opponent has a swappable property",
+    rentNoProperties: "You don't have any properties to charge rent for",
+    rentNoColor: "You don't have any properties of the required color",
+    houseNeedCompleteSet:
+      "You need a complete set without a house (not Railroad/Utility)",
+    hotelNeedHouse: "You need a complete set with a house but no hotel",
+    hotelNeedCompleteSet:
+      "You need a complete set without a hotel (not Railroad/Utility)",
+    doubleRentNeedMoves:
+      "You need at least 2 remaining moves to play Double the Rent",
+    doubleRentNeedRentCard:
+      "You need a playable rent card to use Double the Rent",
   },
   ui: {
     close: "Close",
@@ -478,4 +521,4 @@ export const en: Translations = {
     seconds: "{s}s",
     dismiss: "Dismiss",
   },
-};
+} satisfies Translations;
